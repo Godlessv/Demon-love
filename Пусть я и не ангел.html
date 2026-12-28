@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пусть я и не ангел</title>
+<meta name="claude:search" content="Анимация из букв «А+П»: тёмная рука уносит раненого ангела в пламя, потом является демон и обнимает девушку с розовыми волосами под надписью о любви. Нажатие запускает историю заново.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0710}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+h1{position:fixed;left:6vw;right:6vw;top:calc(env(safe-area-inset-top,0px) + 4vh);margin:0;text-align:center;color:#ffe9c4;font:300 22px/1.4 system-ui,sans-serif;letter-spacing:.06em;pointer-events:none;opacity:0;transition:opacity 1.5s}
+h1.on{opacity:1}
+#h2{top:calc(env(safe-area-inset-top,0px) + 22vh);color:#ffe28a;font-weight:700;font-size:28px;animation:burn .9s infinite alternate}
+@keyframes burn{from{text-shadow:0 0 6px #ffb02e,0 -4px 12px #ff5a1f,0 -10px 24px #c4141c}to{text-shadow:0 0 10px #ffd45a,0 -8px 18px #ff7a1f,0 -18px 36px #e0201c}}
+@media(prefers-reduced-motion:reduce){#h2{animation:none;text-shadow:0 -6px 18px #ff5a1f}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Тёмная рука уносит раненого ангела в пламя, демон обнимает розововолосую девушку"></canvas>
+<h1 id="h">пусть я и не ангел но люблю тебя сильнее любого божества</h1>
+<h1 id="h2">и моя любовь горит к тебе сильнее любого огня</h1>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),h=document.getElementById('h'),h2=document.getElementById('h2');
+const m=document.createElement('canvas'),a=m.getContext('2d',{willReadFrequently:true});
+const TEXT='А+П•';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,cell,cols,rows,k,start=performance.now();
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);
+  cell=Math.max(3.8,Math.min(W/90,H/165));
+  cols=m.width=Math.ceil(W/cell);rows=m.height=Math.ceil(H/cell);
+  k=Math.min(cols/100,rows/170);
+}
+addEventListener('resize',size);size();
+c.onclick=()=>start=performance.now();
+
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const mix=(p,q,x)=>p+(q-p)*x;
+function poly(col,p){
+  a.fillStyle=col;a.beginPath();a.moveTo(p[0],p[1]);
+  for(let i=2;i<p.length;i+=2)a.lineTo(p[i],p[i+1]);
+  a.fill();
+}
+function dot(col,x,y,r){a.fillStyle=col;a.beginPath();a.arc(x,y,r,0,7);a.fill()}
+function line(col,w,x,y,X,Y){a.strokeStyle=col;a.lineWidth=w;a.lineCap='round';a.beginPath();a.moveTo(x,y);a.lineTo(X,Y);a.stroke()}
+
+function fire(t,power){
+  for(let i=0;i<90;i++){
+    const u=(t*(.45+(i%7)*.07)+i*.137)%1;
+    const x=Math.sin(i*12.9)*34*(1-u*.6)+Math.sin(t*3+i)*3*u;
+    dot(u<.25?'#ffd45a':u<.55?'#ff7a1f':'#b3201c',x,150-u*48*power,(1-u)*7*power+.6);
+  }
+}
+function limb(col,w,pts){
+  for(let i=0;i<pts.length-2;i+=2)line(col,w*(1-i*.08),pts[i],pts[i+1],pts[i+2],pts[i+3]);
+}
+function claws(col,x,y,dir,open){
+  dot(col,x,y,2.6);
+  for(let i=-1;i<=1;i++){const q=dir+i*open;line(col,1.3,x,y,x+Math.cos(q)*6,y+Math.sin(q)*6)}
+}
+// раненый ангел: одно крыло сломано, рука тянется вверх
+function angel(x,y,t,tilt){
+  a.save();a.translate(x,y);a.rotate(tilt);
+  const flap=Math.sin(t*3)*7, weak=Math.sin(t*9)*1.2, breath=Math.sin(t*2.5);
+  for(let i=0;i<6;i++){
+    line(i%2?'#bfd6ff':'#eef4ff',4,-5,-10+i*2.4,-42+i*4,-36+i*11+flap*(1-i/8));
+    limb(i%2?'#8fa3c4':'#c3cfe6',3.6,[5,-10+i*2.4, 20-i,-12+i*5, 30-i*3+weak,6+i*8]);
+  }
+  poly('#f6f1e4',[-7,-12, 7,-12, 15+breath,34, 6,28, 0,36, -7,29, -15-breath,35]);
+  dot('#e0364a',3,0,3.4);line('#e0364a',1.8,3,1,6,15);
+  dot('#f2c9a0',-2,-19+breath*.6,6);
+  poly('#e8c46a',[-9,-20, -6,-26, 2,-26, 5,-20, -2,-23, -8,-12]);
+  a.strokeStyle='#c99b3a';a.lineWidth=1.6;a.beginPath();a.ellipse(-6,-30+weak,8,2.6,-.35,0,7);a.stroke();
+  limb('#f2c9a0',3,[-7,-8, -12,6, -11+breath*.5,20]);
+  limb('#f2c9a0',3,[7,-8, 12,6, 11,21]);
+  a.restore();
+}
+function spear(x,y,p){
+  const ux=.8,uy=-.6, X=x+10-ux*(1-p)*110, Y=y-8-uy*(1-p)*110;
+  line('#a3152a',2.8,X-ux*52,Y-uy*52,X,Y);
+  poly('#ff5a2a',[X+ux*12,Y+uy*12, X-uy*5,Y+ux*5, X-ux*3,Y-uy*3, X+uy*5,Y-ux*5]);
+  if(p>=1)dot('#ffd45a',x-1,y+1,2.6);
+}
+function falling(t,x,y){
+  for(let i=0;i<14;i++){
+    const u=(t*.35+i*.173)%1, X=x+Math.sin(i*5.3)*28+Math.sin(t*2+i)*5;
+    line('#dfe9ff',1.8,X,y-20+u*70,X+Math.cos(t*3+i)*4,y-17+u*70);
+  }
+}
+// тёмная рука дьявола из пламени
+function hand(x,y,t,shut){
+  const arm=[x-22,210, x-27+Math.sin(t*2)*3,(y+210)/2, x-10,y+22];
+  for(const [col,extra] of [['#c3242c',3.2],['#3a1734',0]]){
+    limb(col,13+extra,arm);
+    dot(col,x-8,y+17,9+extra/2);
+    for(let i=0;i<4;i++){
+      const wave=Math.sin(t*7+i)*2*(1-shut);
+      const kx=mix(x-16+i*9,x+11,shut)+wave, ky=mix(y-13-(i%3)*3,y-9+i*8,shut);
+      limb(col,4+extra,[x-8+i*2,y+15, kx,ky, mix(kx+i*2-3,x+3,shut),mix(ky-13,ky+3+i,shut)]);
+    }
+    limb(col,4.4+extra,[x-12,y+20, mix(x+13,x+9,shut),y+22, mix(x+19,x+1,shut),mix(y+9,y+24,shut)]);
+  }
+}
+function demon(x,y,t,reach,tx,ty,arms){
+ if(!arms){
+  a.save();a.translate(x,y);
+  const br=Math.sin(t*2.2), f=Math.sin(t*3.4)*8;
+  for(const s of [-1,1]){
+    a.save();if(s>0)a.scale(.5,1);
+    poly('#4a0715',[s*6,-44, s*28,-78+f, s*50,-66+f, s*42,-44+f*.6, s*40,-22+f, s*31,-36, s*26,-14+f*.5, s*18,-28, s*10,-14]);
+    limb('#b3101f',3,[s*8,-42, s*28,-77+f, s*50,-66+f]);
+    a.restore();
+    limb('#e8d3b0',4.4,[s*4,-60, s*15,-66, s*19,-77, s*14,-87]);
+    limb('#7c0c1c',7,[s*5,-16, s*13,-7, s*7,2]);
+  }
+  limb('#7c0c1c',3.6,[-4,-12, -22,-2+br*3, -29,-15+f, -25,-24+f]);
+  poly('#ff3b2f',[-25,-30+f, -21,-22+f, -29,-22+f]);
+  poly('#8f0f1f',[-16-br,-46, -7,-50, 7,-50, 16+br,-46, 7,-12, -7,-12]);
+  for(let i=0;i<3;i++)line('#c4202c',1.6,-7+i,-36+i*8,7-i,-36+i*8);
+  poly('#8f0f1f',[-9,-60, 9,-60, 7,-50, 0,-45, -7,-50]);
+  for(const s of [-1,1]){
+    line('#ffe23a',2.6,s*1.8,-54,s*6.4,-57);
+    line('#fff1d0',1.2,s*2.5,-49.5,s*1.6,-46.5);
+  }
+  a.restore();
+  return;
+ }
+  for(const s of [-1,1]){
+    const sx=x+s*13,sy=y-44, idleX=x+s*27, idleY=y-20+Math.sin(t*2.6+s)*6;
+    const hx=mix(idleX,s>0?tx[0]:tx[1],reach), hy=mix(idleY,s>0?ty[0]:ty[1],reach);
+    limb('#a3152a',4.6,[sx,sy, mix(x+s*25,(sx+hx)/2,reach),mix(y-31,(sy+hy)/2+7,reach), hx,hy]);
+    claws('#d6283a',hx,hy,s>0?mix(1.3,2.8,reach):mix(1.8,.5,reach),.55);
+  }
+}
+function heart(x,y,s){
+  a.save();a.translate(x,y);a.scale(s,s);
+  a.fillStyle='#ff2f52';a.beginPath();a.moveTo(0,10);
+  a.bezierCurveTo(-18,-2,-10,-15,0,-6);a.bezierCurveTo(10,-15,18,-2,0,10);a.fill();
+  a.restore();
+}
+function girl(x,y,t,walk,hug){
+  a.save();a.translate(x,y);
+  const sway=Math.sin(t*2)*3, step=walk?Math.sin(t*9)*4:0, br=Math.sin(t*2.5)*.7;
+  poly('#d63d92',[-9,-43, 0,-50, 10,-43, 15+sway,-24, 17+sway*1.6,-9, 8,-15, 3,-30, -8,-16+sway]);
+  line('#f7cfae',2.6,-3,-4,-4+step,3);line('#f7cfae',2.6,3,-4,4-step,3);
+  poly('#b79cf5',[-5,-33, 5,-33, 14+sway,-1, 5,1, -4,-2, -14+sway*.5,0]);
+  dot('#f7cfae',-1,-39+br,6);
+  poly('#d63d92',[-8,-40, -5,-48, 4,-49, 8,-41, 1,-44]);
+  line('#3a1734',1.3,-4.5,-39,-2,-38.5);
+  // руки: сначала опущены, потом тянутся к демону
+  limb('#f7cfae',2.6,[-5,-30, mix(-12,-14,hug),mix(-20,-33,hug), mix(-11,-22,hug),mix(-10,-42,hug)+br]);
+  limb('#f7cfae',2.6,[4,-30, mix(11,-4,hug),mix(-20,-22,hug), mix(10,-17,hug),mix(-10,-27,hug)]);
+  a.restore();
+}
+function frame(now){
+  const t=still?21:(now-start)/1000, s=now/1000;
+  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,cols,rows);
+  a.setTransform(k,0,0,k,cols/2,(rows-170*k)/2);
+
+  const come=ease((t-.5)/2.5), reachUp=ease((t-4)/1.2), shut=ease((t-5)/.8), drag=ease((t-6)/2.2);
+  const back=ease((t-9)/2.2), walk=ease((t-10.5)/2), hug=ease((t-13)/1.6);
+  fire(s,ease(t/2)*(1-ease((t-13)/2)*.55)*(1+.7*drag*(1-back)));
+  a.save();a.beginPath();a.rect(-60,-25,120,175);a.clip();
+  if(t<8.5){
+    const ax=4+Math.sin(s*1.3)*3*(1-shut)+Math.sin(s*25)*shut*(1-drag);
+    const ay=mix(-55,78,come)+drag*105;
+    const hit=ease((t-3.3)/.35);
+    angel(ax,ay,s,mix(.3,-.15,come)+Math.sin(s*1.7)*.05+hit*.45+drag*.3);
+    if(t>3.3)spear(ax,ay,hit);
+    falling(s,ax,ay);
+    if(t>4)hand(ax-2,mix(210,ay-3,reachUp),s,shut);
+  } else {
+    const dx=mix(-17,-10,hug), dy=mix(235,142,back), gx=mix(68,11,walk);
+    const K=.72, loc=(v,o)=>o+(v-o)/K;
+    const tx=[loc(gx+11,dx),loc(gx-2,dx)], ty=[loc(118,dy),loc(126,dy)];
+    const scaled=arms=>{a.save();a.translate(dx,dy);a.scale(K,K);a.translate(-dx,-dy);demon(dx,dy,s,hug,tx,ty,arms);a.restore()};
+    const burn=ease((t-17.5)/2.8);
+    if(burn<1){
+      a.save();a.beginPath();a.rect(-60,-25,120,171-burn*125);a.clip();
+      a.globalAlpha=1-burn*.5;
+      scaled(false);
+      if(t>10.5)girl(gx,142,s,walk<1,hug);
+      scaled(true);
+      a.restore();a.globalAlpha=1;
+    }
+    if(hug>0&&t<17){
+      const p=s%1.1;
+      heart(0,66+Math.sin(s*2)*2,hug*(.6+.12*Math.exp(-((p-.1)**2)*180)));
+    }
+    const rage=ease((t-16.5)/1.5)*(1-ease((t-20.3)/1.5));
+    if(rage>0){
+      fire(s,rage*2.6);fire(s+.43,rage*1.7);
+      for(let i=0;i<60;i++){
+        const u=(s*.6+i*.217)%1;
+        dot(i%3?'#ff7a1f':'#ffd45a',Math.sin(i*9.7)*40*(1+u*.3),148-u*150,(1-u)*2.4*rage);
+      }
+    }
+  }
+  a.restore();
+  h.classList.toggle('on',t>13.5&&t<17);
+  h2.classList.toggle('on',t>20);
+
+  const data=a.getImageData(0,0,cols,rows).data;
+  const bg=g.createRadialGradient(W/2,H*.8,0,W/2,H*.7,Math.max(W,H)*.75);
+  bg.addColorStop(0,'#45101c');bg.addColorStop(.5,'#1c0b1a');bg.addColorStop(1,'#0c0710');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.font=`700 ${cell*1.45}px ui-monospace,Menlo,monospace`;
+  g.textAlign='center';g.textBaseline='middle';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=(y*cols+x)*4, al=data[i+3];
+    if(al<50)continue;
+    const col=`${data[i]},${data[i+1]},${data[i+2]}`;
+    g.fillStyle=`rgba(${col},${al/255*.38})`;g.fillRect(x*cell,y*cell,cell+.6,cell+.6);
+    g.fillStyle=`rgba(${col},${al/255})`;
+    g.fillText(TEXT[(x+y*3)%TEXT.length],(x+.5)*cell,(y+.5)*cell);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
